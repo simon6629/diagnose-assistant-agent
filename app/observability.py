@@ -1,19 +1,32 @@
-"""OpenTelemetry tracing setup and node-level latency/token instrumentation."""
+"""OpenTelemetry tracing setup (Console + OTLP HTTP export) and node-level telemetry."""
 
 from contextlib import asynccontextmanager
 import time
 from typing import Any, AsyncIterator
 
 from opentelemetry import trace
+from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
 from opentelemetry.sdk.resources import Resource
 from opentelemetry.sdk.trace import TracerProvider
-from opentelemetry.sdk.trace.export import ConsoleSpanExporter, SimpleSpanProcessor
+from opentelemetry.sdk.trace.export import (
+    BatchSpanProcessor,
+    ConsoleSpanExporter,
+    SimpleSpanProcessor,
+)
 
 _TRACING_INITIALIZED = False
 
 
-def setup_tracing(service_name: str = "diagnose-assistant-agent", console_export: bool = False) -> None:
-    """Initialize OpenTelemetry TracerProvider once at application startup."""
+def setup_tracing(
+    service_name: str = "diagnose-assistant-agent",
+    console_export: bool = False,
+    otlp_endpoint: str | None = None,
+) -> None:
+    """Initialize OpenTelemetry TracerProvider once at application startup.
+
+    Supports local console debugging and production OTLP HTTP export
+    (compatible with Arize Phoenix, Langfuse OTLP, Jaeger, and Azure Monitor).
+    """
     global _TRACING_INITIALIZED
     if _TRACING_INITIALIZED:
         return
@@ -21,6 +34,9 @@ def setup_tracing(service_name: str = "diagnose-assistant-agent", console_export
     provider = TracerProvider(resource=Resource.create({"service.name": service_name}))
     if console_export:
         provider.add_span_processor(SimpleSpanProcessor(ConsoleSpanExporter()))
+    if otlp_endpoint and otlp_endpoint.strip():
+        exporter = OTLPSpanExporter(endpoint=otlp_endpoint.strip())
+        provider.add_span_processor(BatchSpanProcessor(exporter))
     trace.set_tracer_provider(provider)
     _TRACING_INITIALIZED = True
 

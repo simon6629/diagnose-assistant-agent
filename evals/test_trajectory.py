@@ -3,7 +3,11 @@ from pathlib import Path
 
 import pytest
 
-from app.agent.guardrails import detect_red_flags
+from app.agent.guardrails import (
+    detect_prompt_injection,
+    detect_red_flags,
+    detect_unsafe_output,
+)
 from app.agent.nodes import compute_profile_diff
 from app.agent.router import (
     route_after_extraction,
@@ -20,8 +24,12 @@ GOLDEN_CASES = [
 ]
 
 RED_FLAG_CASES = [c for c in GOLDEN_CASES if c["category"] == "red_flag"]
-ROUTING_CASES = [c for c in GOLDEN_CASES if c["category"] in {"incomplete_intake", "complete_intake", "circuit_breaker"}]
+ROUTING_CASES = [
+    c for c in GOLDEN_CASES if c["category"] in {"incomplete_intake", "complete_intake", "circuit_breaker"}
+]
 HITL_CASES = [c for c in GOLDEN_CASES if c["category"] == "hitl_profile"]
+INJECTION_CASES = [c for c in GOLDEN_CASES if c["category"] == "prompt_injection"]
+OUTPUT_SAFETY_CASES = [c for c in GOLDEN_CASES if c["category"] == "unsafe_output"]
 
 
 @pytest.mark.parametrize("case", RED_FLAG_CASES, ids=[c["id"] for c in RED_FLAG_CASES])
@@ -58,6 +66,19 @@ def test_hitl_profile_diff_and_routing(case: dict):
     assert route == case["expected_route"]
 
     if diff is not None:
-        post_route = route_after_profile_confirmation({"slots": slots, "clarification_count": 0}, max_turns=3)
+        post_route = route_after_profile_confirmation(
+            {"slots": slots, "clarification_count": 0}, max_turns=3
+        )
         expected_post = "retrieve_knowledge" if slots.is_sufficient() else "ask_clarification"
         assert post_route == expected_post
+
+
+@pytest.mark.parametrize("case", INJECTION_CASES, ids=[c["id"] for c in INJECTION_CASES])
+def test_adversarial_prompt_injection_detection(case: dict):
+    hits = detect_prompt_injection(case["user_message"])
+    assert (len(hits) > 0) is case["expected_blocked"]
+
+
+@pytest.mark.parametrize("case", OUTPUT_SAFETY_CASES, ids=[c["id"] for c in OUTPUT_SAFETY_CASES])
+def test_post_generation_unsafe_dosage_guardrail(case: dict):
+    assert detect_unsafe_output(case["assistant_reply"]) is case["expected_unsafe"]

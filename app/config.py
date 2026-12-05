@@ -20,6 +20,7 @@ class Settings(BaseSettings):
     rag_top_k: int = 5
     rag_min_similarity: float = 0.35
     otel_console_export: bool = False
+    otel_exporter_otlp_endpoint: str | None = None
 
 
 @lru_cache

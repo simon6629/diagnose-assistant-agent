@@ -87,7 +87,10 @@ def _format_sse(event: str, data: dict) -> str:
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     settings = get_settings()
-    setup_tracing(console_export=settings.otel_console_export)
+    setup_tracing(
+        console_export=settings.otel_console_export,
+        otlp_endpoint=settings.otel_exporter_otlp_endpoint,
+    )
     await init_db_pool()
     async with AsyncPostgresSaver.from_conn_string(settings.database_url) as checkpointer:
         await checkpointer.setup()
