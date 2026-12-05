@@ -48,17 +48,16 @@ async def get_user_profile(user_id: str) -> dict[str, Any]:
         raise ValueError("user_id must be a non-empty string")
 
     pool = await get_db_pool()
-    async with pool.connection() as conn:
-        async with conn.cursor() as cur:
-            await cur.execute(
-                """
+    async with pool.connection() as conn, conn.cursor() as cur:
+        await cur.execute(
+            """
                 SELECT user_id, age_group, sex, allergies, chronic_conditions, current_medications
                 FROM user_profiles
                 WHERE user_id = %s
                 """,
-                (user_id,),
-            )
-            row = await cur.fetchone()
+            (user_id,),
+        )
+        row = await cur.fetchone()
 
     if not row:
         return UserProfileData(user_id=user_id).model_dump()
@@ -155,19 +154,18 @@ async def get_recent_sessions(user_id: str, limit: int = 3) -> list[dict[str, An
     """Fetch recent symptom triage session summaries for longitudinal context."""
     safe_limit = max(1, min(limit, 10))
     pool = await get_db_pool()
-    async with pool.connection() as conn:
-        async with conn.cursor() as cur:
-            await cur.execute(
-                """
+    async with pool.connection() as conn, conn.cursor() as cur:
+        await cur.execute(
+            """
                 SELECT session_id::text, thread_id, triage_outcome, intake_state, created_at
                 FROM symptom_sessions
                 WHERE user_id = %s
                 ORDER BY created_at DESC
                 LIMIT %s
                 """,
-                (user_id, safe_limit),
-            )
-            rows = await cur.fetchall()
+            (user_id, safe_limit),
+        )
+        rows = await cur.fetchall()
 
     return [
         {

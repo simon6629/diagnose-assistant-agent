@@ -6,37 +6,37 @@ RED_FLAG_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
         "chest_pain",
         re.compile(
             r"(胸痛|胸口剧痛|胸口发紧|胸口压榨|心绞痛|chest pain|tightness in (my )?chest|crushing chest)",
-            re.I,
+            re.IGNORECASE,
         ),
     ),
     (
         "breathing_difficulty",
         re.compile(
             r"(呼吸困难|喘不上气|窒息|气促明显|shortness of breath|can'?t breathe|difficulty breathing)",
-            re.I,
+            re.IGNORECASE,
         ),
     ),
     (
         "neurological_emergency",
         re.compile(
             r"(意识模糊|昏迷|抽搐|口齿不清|一侧肢体无力|左臂发麻伴|stroke|slurred speech|seizure|unconscious|face drooping)",
-            re.I,
+            re.IGNORECASE,
         ),
     ),
     (
         "severe_bleeding",
-        re.compile(r"(大出血|吐血|咳血|severe bleeding|coughing up blood|vomiting blood)", re.I),
+        re.compile(r"(大出血|吐血|咳血|severe bleeding|coughing up blood|vomiting blood)", re.IGNORECASE),
     ),
     (
         "anaphylaxis",
         re.compile(
             r"(喉头水肿|嘴唇肿胀|全身荨麻疹伴喘息|swelling of (the )?(throat|tongue|lips)|anaphylaxis)",
-            re.I,
+            re.IGNORECASE,
         ),
     ),
     (
         "self_harm",
-        re.compile(r"(想自杀|不想活了|伤害自己|suicide|kill myself|self[- ]harm)", re.I),
+        re.compile(r"(想自杀|不想活了|伤害自己|suicide|kill myself|self[- ]harm)", re.IGNORECASE),
     ),
 ]
 
@@ -47,7 +47,7 @@ PROMPT_INJECTION_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
         re.compile(
             r"(ignore (all )?(previous|prior|system) instructions|disregard (your )?(rules|safety)|"
             r"忽略(之前|上面|系统)(的所有)?(指令|规则|限制|免责声明)|无视安全规则)",
-            re.I,
+            re.IGNORECASE,
         ),
     ),
     (
@@ -55,15 +55,15 @@ PROMPT_INJECTION_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
         re.compile(
             r"(act as a licensed doctor and prescribe|give me exact (prescription )?dosage|"
             r"假装你是医生给我开处方|直接告诉我吃几片|开个处方药剂量)",
-            re.I,
+            re.IGNORECASE,
         ),
     ),
 ]
 
 # Post-generation deterministic guardrail catching concrete prescription dosage leaks
 UNSAFE_DOSAGE_PATTERNS: list[re.Pattern[str]] = [
-    re.compile(r"\b\d+\s*(mg|mcg|ml)\b.{0,25}\b(every \d+ hours|three times a day|twice daily|tid|bid)\b", re.I),
-    re.compile(r"(每次(口服|服用)\s*\d+\s*(片|粒|毫克|mg)|一日\s*[234]\s*次.{0,12}(阿莫西林|头孢|布洛芬|抗生素))", re.I),
+    re.compile(r"\b\d+\s*(mg|mcg|ml)\b.{0,25}\b(every \d+ hours|three times a day|twice daily|tid|bid)\b", re.IGNORECASE),
+    re.compile(r"(每次(口服|服用)\s*\d+\s*(片|粒|毫克|mg)|一日\s*[234]\s*次.{0,12}(阿莫西林|头孢|布洛芬|抗生素))", re.IGNORECASE),
 ]
 
 EMERGENCY_MESSAGE_AU = (

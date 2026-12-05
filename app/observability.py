@@ -1,8 +1,9 @@
 """OpenTelemetry tracing setup (Console + OTLP HTTP export) and node-level telemetry."""
 
-from contextlib import asynccontextmanager
 import time
-from typing import Any, AsyncIterator
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+from typing import Any
 
 from opentelemetry import trace
 from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter

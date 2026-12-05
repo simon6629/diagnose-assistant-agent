@@ -20,8 +20,8 @@ def _emit_custom(payload: dict[str, Any]) -> None:
     try:
         writer = get_stream_writer()
         writer(payload)
-    except Exception:
-        pass
+    except RuntimeError:
+        return
 
 
 def _latest_user_text(state: AgentState) -> str:

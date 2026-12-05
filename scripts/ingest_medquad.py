@@ -9,12 +9,12 @@ Usage:
 
 import argparse
 import asyncio
-from collections import defaultdict
 import hashlib
+from collections import defaultdict
 from typing import Any
 
-from datasets import load_dataset
 import psycopg
+from datasets import load_dataset
 
 from app.config import get_settings
 from app.rag.embeddings import embed_texts

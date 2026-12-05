@@ -1,6 +1,7 @@
 import json
+from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
-from typing import Any, AsyncGenerator, Literal
+from typing import Any, Literal
 
 from fastapi import BackgroundTasks, FastAPI
 from fastapi.responses import StreamingResponse

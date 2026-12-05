@@ -75,23 +75,22 @@ async def hybrid_search(
     vec_literal = "[" + ",".join(f"{v:.8f}" for v in query_vec) + "]"
 
     pool = await get_db_pool()
-    async with pool.connection() as conn:
-        async with conn.cursor() as cur:
-            await cur.execute(
-                HYBRID_RRF_SQL,
-                (
-                    vec_literal,
-                    question_type,
-                    question_type,
-                    threshold,
-                    query,
-                    threshold,
-                    query,
-                    query,
-                    limit,
-                ),
-            )
-            rows = await cur.fetchall()
+    async with pool.connection() as conn, conn.cursor() as cur:
+        await cur.execute(
+            HYBRID_RRF_SQL,
+            (
+                vec_literal,
+                question_type,
+                question_type,
+                threshold,
+                query,
+                threshold,
+                query,
+                query,
+                limit,
+            ),
+        )
+        rows = await cur.fetchall()
 
     return [
         RetrievedChunk(
